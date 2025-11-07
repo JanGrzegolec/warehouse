@@ -1,0 +1,38 @@
+{% include "header.html" %}
+
+<header class="masthead">
+    <div class="container position-relative px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5 justify-content-center">
+            <div class="col-md-10 col-lg-8 col-xl-7">
+                <div class="page-heading">
+                    <h1>Zarządzaj magazynem</h1>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<section>
+    <div class="container px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5 justify-content-center">
+            <div class="col-md-10 col-lg-8 col-xl-7">
+              {% with messages = get_flashed_messages() %}
+              {% if messages %}
+              {% for message in messages %}
+              <div class="alert alert-danger">{{ message }}</div>
+              {% endfor %}
+              {% endif %}
+              {% endwith %}
+            </div>
+        </div>
+    </div>
+
+</section>
+
+<a href="{{ url_for('registration') }}">Zarejestruj nowy towar</a><br>
+<a href="{{ url_for('search') }}">Wyszukaj towar</a><br>
+<a href="{{ url_for('stock_history') }}">Sprawdź historię uzupełniania</a><br>
+<a href="{{ url_for('change_vat') }}">Zmień Vat</a>
+
+
+{% include "footer.html" %}

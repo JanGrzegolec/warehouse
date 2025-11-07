@@ -1,0 +1,85 @@
+{% include "header.html" %}
+
+<header class="masthead">
+    <div class="container position-relative px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5 justify-content-center">
+            <div class="col-md-10 col-lg-8 col-xl-7">
+                <div class="page-heading">
+                    <h1>Zmień VAT</h1>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<section>
+    <div class="container px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5 justify-content-center">
+            <div class="col-md-10 col-lg-8 col-xl-7">
+              {% with messages = get_flashed_messages() %}
+              {% if messages %}
+              {% for message in messages %}
+              <div class="alert alert-{{ 'danger' if 'błąd' in message.lower() else 'success' }}">{{ message }}</div>
+              {% endfor %}
+              {% endif %}
+              {% endwith %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<body>
+    <h2>Zmień stawkę VAT</h2>
+    <form method="POST" action="{{ url_for('change_vat') }}">
+        {{ form.hidden_tag() }}
+        <select id="item_name" name="item_name" onchange="updateItemTypes()">
+            {% for item in form.item_name.choices %}
+                <option value="{{ item[0] }}" {% if form.item_name.data == item[0] %}selected{% endif %}>{{ item[1] }}</option>
+            {% endfor %}
+        </select>
+        <select id="item_type" name="item_type" readonly disabled>
+            {% for item_type in form.item_type.choices %}
+                <option value="{{ item_type[0] }}" {% if form.item_type.data == item_type[0] %}selected{% endif %}>{{ item_type[1] }}</option>
+            {% endfor %}
+        </select>
+        <div>
+            {{ form.new_vat_rate.label }}: 
+            <select id="new_vat_rate" name="new_vat_rate">
+                {% for rate in form.new_vat_rate.choices %}
+                    <option value="{{ rate[0] }}" {% if form.new_vat_rate.data == rate[0] %}selected{% endif %}>{{ rate[1] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            {{ form.effective_date.label }}: {{ form.effective_date }}
+        </div>
+        <div>
+            {{ form.apply_to_all.label }}: 
+            {{ form.apply_to_all(class="radio-inline") }}
+        </div>
+        <div>
+            {{ form.submit() }}
+        </div>
+    </form>
+</body>
+
+<script>
+    function updateItemTypes() {
+        var selectedItem = document.getElementById("item_name").value;
+        fetch('/get_item_types/' + selectedItem)
+            .then(response => response.json())
+            .then(data => {
+                var itemTypesSelect = document.getElementById("item_type");
+                itemTypesSelect.innerHTML = ''; // Wyczyść aktualne opcje
+                data.forEach(itemType => {
+                    var option = document.createElement("option");
+                    option.text = itemType;
+                    option.value = itemType;
+                    itemTypesSelect.add(option);
+                });
+                itemTypesSelect.disabled = false; // Odblokuj pole item_type
+            });
+    }
+    </script>
+
+{% include "footer.html" %}

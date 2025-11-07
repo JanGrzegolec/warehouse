@@ -1,0 +1,131 @@
+{% include "header.html" %}
+
+<header class="masthead">
+    <div class="container position-relative px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5 justify-content-center">
+            <div class="col-md-10 col-lg-8 col-xl-7">
+                <div class="site-heading">
+                    <h1>Wyszukaj towar</h1>
+                    <span class="subheading"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+{% block content %}
+<section>
+    <div class="container px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5 justify-content-center">
+            <div class="col-md-10 col-lg-8 col-xl-7">
+              {% with messages = get_flashed_messages() %}
+              {% if messages %}
+              {% for message in messages %}
+              <div class="alert alert-danger">{{ message }}</div>
+              {% endfor %}
+              {% endif %}
+              {% endwith %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <form method="POST">
+        {{ form.csrf_token }}
+        <div class="mb-3">
+            {{ form.search_option.label(class="form-label") }}
+            {{ form.search_option(class="form-control", id="search_option") }}
+        </div>
+        <div class="mb-3" id="item_field">
+            {{ form.search_query.label(class="form-label") }}
+            {{ form.search_query(class="form-control") }}
+            {% for error in form.search_query.errors %}
+            <div class="text-danger">{{ error }}</div>
+            {% endfor %}
+        </div>
+        <div class="mb-3" id="registrant_field">
+            {{ form.registrant_name.label(class="form-label") }}
+            {{ form.registrant_name(class="form-control") }}
+            {% for error in form.registrant_name.errors %}
+            <div class="text-danger">{{ error }}</div>
+            {% endfor %}
+        </div>
+        <div class="mb-3" id="category_field">
+            {{ form.item_type.label(class="form-label") }}
+            {{ form.item_type(class="form-control") }}
+            {% for error in form.item_type.errors %}
+            <div class="text-danger">{{ error }}</div>
+            {% endfor %}
+        </div>
+        <button type="submit" class="btn btn-primary">Szukaj</button>
+    </form>
+    {% if results %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">Nazwa</th>
+                <th scope="col">Rodzaj</th>
+                <th scope="col">Jednostka</th>
+                <th scope="col">Ilość</th>
+                <th scope="col">Cena netto</th>
+                <th scope="col">Cena VAT</th>
+                <th scope="col">Opis</th>
+                <th scope="col">Dostawca</th>
+                <th scope="col">Data dostawy</th>
+                <th scope="col">Data rejestracji</th>
+                <th scope="col">Rejestrujący</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in results %}
+            <tr>
+                <td>{{ entry.item_name }}</td>
+                <td>{{ entry.item_type }}</td>
+                <td>{{ entry.unit }}</td>
+                <td>{{ entry.quantity }}</td>
+                <td>{{ '%.2f' | format(entry.net_price) }}</td>
+                <td>{{ entry.vat_rate }}</td>
+                <td>{{ entry.description }}</td>
+                <td>{{ entry.supplier }}</td>
+                <td>{{ entry.delivery_date.strftime('%d-%m-%Y') }}</td>
+                <td>{{ entry.register_date.strftime('%d-%m-%Y') }}</td>
+                <td>{{ entry.registrant_name }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Brak danych do wyświetlenia.</p>
+    {% endif %}
+</div>
+<script>
+    function toggleFields() {
+        var searchOption = document.getElementById("search_option").value;
+        var itemField = document.getElementById("item_field");
+        var registrantField = document.getElementById("registrant_field");
+        var categoryField = document.getElementById("category_field");
+
+        itemField.style.display = "none";
+        registrantField.style.display = "none";
+        categoryField.style.display = "none";
+
+        if (searchOption === "item") {
+            itemField.style.display = "block";
+        } else if (searchOption === "registrant") {
+            registrantField.style.display = "block";
+        } else if (searchOption === "category") {
+            categoryField.style.display = "block";
+        }
+    }
+
+    window.onload = toggleFields;
+
+    document.getElementById("search_option").addEventListener("change", toggleFields);
+
+    toggleFields();
+</script>
+
+{% endblock %}
+
+{% include "footer.html" %}

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% from "bootstrap5/form.html" import render_form %}
+
+{% block content %}
+<header class="masthead">
+    <div class="container position-relative px-4 px-lg-5">
+      <div class="row gx-4 gx-lg-5 justify-content-center">
+        <div class="col-md-10 col-lg-8 col-xl-7">
+          <div class="page-heading">
+            <h1>Zarządzanie rolami </h1>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <section>
+    <div class="container px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5 justify-content-center">
+            <div class="col-md-10 col-lg-8 col-xl-7">
+                {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-danger">{{ message }}</div>
+                {% endfor %}
+                {% endif %}
+                {% endwith %}
+
+        <form method="POST" id="userRolesForm">
+          <div class="mb-3">
+              <label for="user" class="form-label">Wybierz użytkownika:</label>
+              <select class="form-select" id="user" name="user">
+                  {% for user in users %}
+                      <option value="{{ user.id }}">{{ user.email }}</option>
+                  {% endfor %}
+              </select>
+          </div>
+
+          <div class="mb-3">
+              <p>Role użytkownika: <span id="user-roles"></span></p>
+          </div>
+
+          <div class="mb-3">
+              <label for="role" class="form-label">Wybierz rolę do dodania:</label>
+              <select class="form-select" id="role" name="role">
+                {% for role in all_roles %}
+                    <option value="{{ role.id }}">{{ role.name }}</option>
+                {% endfor %}
+            </select>
+          </div>
+
+            <button type="submit" class="btn btn-primary" onClick="window.location.reload()">Dodaj rolę</button>
+
+
+
+
+        </form>
+        </div>
+        </div>
+        </div>
+        </section>
+
+        {% include "footer.html" %}
+
+        <script>
+          function updateUserRoles() {
+              console.log('Updating user roles...');
+              var userId = document.getElementById('user').value;
+              var userRolesDiv = document.getElementById('user-roles');
+      
+              fetch(`/get-user-roles/${userId}`)
+                  .then(response => response.json())
+                  .then(userRoles => {
+                      console.log('User roles:', userRoles);
+                      userRolesDiv.innerHTML = userRoles.join(', ');
+                  })
+                  .catch(error => console.error('Error fetching user roles:', error));
+      
+              var availableRolesSelect = document.getElementById('role');
+              availableRolesSelect.innerHTML = '';  // Clear the select dropdown
+      
+              fetch(`/get-available-roles/${userId}`)
+                  .then(response => response.json())
+                  .then(availableRoles => {
+                      console.log('Available roles:', availableRoles);
+                      availableRoles.forEach(roleName => {
+                          var option = document.createElement('option');
+                          option.textContent = roleName;
+                          option.value = roleName; 
+                          availableRolesSelect.appendChild(option);
+                      });
+                  })
+                  .catch(error => console.error('Error fetching available roles:', error));
+          }
+      
+          document.getElementById('user').addEventListener('change', updateUserRoles);
+      
+          updateUserRoles();
+
+      document.getElementById('userRolesForm').addEventListener('submit', function(event) {
+          event.preventDefault(); 
+          var formData = new FormData(this);
+          var selectedRoleId = document.getElementById('role').value;
+
+    for (var pair of formData.entries()) {
+        console.log(pair[0]+ ', ' + pair[1]); 
+    }
+
+    fetch('/manage-user-roles', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => {
+        if (response.ok) {
+            return response.json();
+        }
+        throw new Error('Network response was not ok.');
+    })
+    .then(data => {
+        console.log('Success:', data);
+
+        updateUserRoles();
+        window.location.reload();
+    })
+    .catch(error => {
+        console.error('Error:', error);
+
+    });
+});
+      </script>
+
+</section>
+{% include "footer.html" %}
+
+{% endblock %}

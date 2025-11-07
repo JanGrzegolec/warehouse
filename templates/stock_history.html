@@ -1,0 +1,150 @@
+
+{% include "header.html" %}
+
+<header class="masthead">
+    <div class="container position-relative px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5 justify-content-center">
+            <div class="col-md-10 col-lg-8 col-xl-7">
+                <div class="site-heading">
+                    <h1>Przegląd stanów magazynowych</h1>
+                    <span class="subheading"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+{% block content %}
+<section>
+    <div class="container px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5 justify-content-center">
+            <div class="col-md-10 col-lg-8 col-xl-7">
+              {% with messages = get_flashed_messages() %}
+              {% if messages %}
+              {% for message in messages %}
+              <div class="alert alert-danger">{{ message }}</div>
+              {% endfor %}
+              {% endif %}
+              {% endwith %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <form method="POST">
+        {{ form.csrf_token }}
+        <div class="mb-3">
+            {{ form.search_option.label(class="form-label") }}
+            {{ form.search_option(class="form-control", id="search_option") }}
+        </div>
+        <div class="mb-3" id="item_field">
+            {{ form.item_id.label(class="form-label") }}
+            {{ form.item_id(class="form-control") }}
+            {% for error in form.item_id.errors %}
+            <div class="text-danger">{{ error }}</div>
+            {% endfor %}
+        </div>
+        <div class="mb-3" id="date_fields">
+            {{ form.date_start.label(class="form-label") }}
+            {{ form.date_start(class="form-control") }}
+            {{ form.date_end.label(class="form-label") }}
+            {{ form.date_end(class="form-control") }}
+        </div>
+        <div class="mb-3" id="registrant_field">
+            {{ form.registrant_name.label(class="form-label") }}
+            {{ form.registrant_name(class="form-control") }}
+        </div>
+        <div class="mb-3" id="category_field">
+            {{ form.item_type.label(class="form-label") }}
+            {{ form.item_type(class="form-control") }}
+        </div>
+        <button type="submit" class="btn btn-primary">Szukaj</button>
+    </form>
+    {% if stock_history_data %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">Nazwa</th>
+                <th scope="col">Rodzaj</th>
+                <th scope="col">Jednostka</th>
+                <th scope="col">Ilość</th>
+                <th scope="col">Rejestrujący</th>
+                <th scope="col">Akcje</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in stock_history_data %}
+            <tr>
+                <td>{{ entry.item_name }}</td>
+                <td>{{ entry.item_type }}</td>
+                <td>{{ entry.unit }}</td>
+                <td>{{ entry.quantity }}</td>
+                <td>{{ entry.registrant_name }}</td>
+                <td><a href="{{ url_for('product_details', id=entry.id) }}" class="btn btn-primary">Szczegóły</a></td>
+            </tr>
+            <div class="modal fade" id="productModal{{ entry.id }}" tabindex="-1" aria-labelledby="productModalLabel{{ entry.id }}" aria-hidden="true">
+              <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h5 class="modal-title" id="productModalLabel{{ entry.id }}">Szczegóły produktu: {{ entry.item_name }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+                    <p>Nazwa: {{ entry.item_name }}</p>
+                    <p>Rodzaj: {{ entry.item_type }}</p>
+                    <p>Jednostka: {{ entry.unit }}</p>
+                    <p>Ilość: {{ entry.quantity }}</p>
+                    <p>Cena netto: {{ '%.2f' | format(entry.net_price) }}</p>
+                    <p>Stawka Vat: {{ entry.vat_rate }}</p>
+                    <p>Opis: {{ entry.description }}</p>
+                    <p>Dostawca: {{ entry.supplier }}</p>
+                    <p>Data dostawy: {{ entry.delivery_date.strftime('%d-%m-%Y')}}</p>
+                    <p>Data rejestracji: {{ entry.register_date.strftime('%d-%m-%Y') }}</p>
+                    <p>Rejestrujący: {{ entry.registrant_name }}</p>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Zamknij</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Brak danych do wyświetlenia.</p>
+    {% endif %}
+</div>
+
+<script>
+    function toggleFields() {
+        var searchOption = document.getElementById("search_option").value;
+        var itemField = document.getElementById("item_field");
+        var dateFields = document.getElementById("date_fields");
+        var registrantField = document.getElementById("registrant_field");
+        var categoryField = document.getElementById("category_field");
+
+        itemField.style.display = "none";
+        dateFields.style.display = "none";
+        registrantField.style.display = "none";
+        categoryField.style.display = "none";
+
+        if (searchOption === "item") {
+            itemField.style.display = "block";
+        } else if (searchOption === "date") {
+            dateFields.style.display = "block";
+        } else if (searchOption === "registrant") {
+            registrantField.style.display = "block";
+        } else if (searchOption === "category") {
+            categoryField.style.display = "block";
+        }
+    }
+
+    window.onload = toggleFields;
+    document.getElementById("search_option").addEventListener("change", toggleFields);
+</script>
+
+{% endblock %}
+
+{% include "footer.html" %}
